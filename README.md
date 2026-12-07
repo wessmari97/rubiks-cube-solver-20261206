@@ -13,7 +13,7 @@ Herbert Kociemba's two-phase algorithm, implemented from scratch in
   (corners and edges oriented, the four UD-slice edges back in the slice),
   tracked by corner twist (3⁷), edge flip (2¹¹) and slice-edge positions
   (C(12,4)), guided by pruning tables built once by breadth-first search
-  over pairs of coordinates.
+  over pairs of coordinates — all three pairs, including (twist, flip).
 - **Phase 2** solves inside G1 with the ten G1 moves, tracked by corner
   permutation (8!), U/D-edge permutation (8!) and slice-edge order (4!),
   again guided by pair pruning tables.
@@ -25,7 +25,11 @@ On top of that, `strategy.mjs` tries six orientations of each cube (two
 rotations per choice of U/D axis) and, for each, the cube and its inverse —
 twelve two-phase searches per cube — and keeps the shortest solution that
 verifies against the original cube. The inverse search often finds the
-shortest solution of all.
+shortest solution of all. A second, targeted stage then re-searches the
+forward orientations with the length bound set one below the incumbent —
+accepting only strictly shorter solutions — spending a node allowance
+that grows with the incumbent's length, because the score curve pays
+most for moves saved near par.
 
 `cube.mjs` is the cubie model (facelet parsing, moves, whole-cube rotations
 built from 3D geometry, inversion).
@@ -59,7 +63,7 @@ node cli/makefun.mjs check --kit . --repo ../rubiks-entry --worktree
 
 ## Results (practice set, grade-local)
 
-- Score 696,672 / 1,000,000, 10/10 cubes solved, average solution 19.2
+- Score 716,323 / 1,000,000, 10/10 cubes solved, average solution 18.8
   moves against average par 15.0.
-- Slowest full-set run ≈ 8 s on this machine (table build ≈ 0.9 s),
-  well inside the 60 s wall; deterministic (two runs byte-identical).
+- Slowest full-set run ≈ 19 s on this machine (table build ≈ 1.5 s),
+  inside the 60 s wall; deterministic (two runs byte-identical).

@@ -272,6 +272,7 @@ function buildPruningTables() {
   // phase 2: all coordinates 0.
   T.twistSlice = bfsPair(N_TWIST, N_SLICE, T.twistMove, T.sliceMove, all18, 18, 0, 494);
   T.flipSlice = bfsPair(N_FLIP, N_SLICE, T.flipMove, T.sliceMove, all18, 18, 0, 494);
+  T.twistFlip = bfsPair(N_TWIST, N_FLIP, T.twistMove, T.flipMove, all18, 18, 0, 0);
   T.cpSlice = bfsPair(N_CP, N_SP, T.cpMove, T.spMove, ten, 10, 0, 0);
   T.epSlice = bfsPair(N_EP, N_SP, T.epMove, T.spMove, ten, 10, 0, 0);
 }
@@ -288,7 +289,7 @@ export function tableStats() {
   initTables();
   const mx = (a) => { let m = 0; for (let i = 0; i < a.length; i++) if (a[i] > m) m = a[i]; return m; };
   return {
-    twistSlice: mx(T.twistSlice), flipSlice: mx(T.flipSlice),
+    twistSlice: mx(T.twistSlice), flipSlice: mx(T.flipSlice), twistFlip: mx(T.twistFlip),
     cpSlice: mx(T.cpSlice), epSlice: mx(T.epSlice),
   };
 }
@@ -306,14 +307,14 @@ export function tableStats() {
 export function solve(cube, { nodes = 1000000, maxLen = 22, stats = null } = {}) {
   initTables();
   const tw0 = twistOf(cube.co), fl0 = flipOf(cube.eo), sl0 = sliceOf(cube.ep);
-  const h1min = Math.max(T.twistSlice[tw0 * N_SLICE + sl0], T.flipSlice[fl0 * N_SLICE + sl0]);
+  const h1min = Math.max(T.twistSlice[tw0 * N_SLICE + sl0], T.flipSlice[fl0 * N_SLICE + sl0], T.twistFlip[tw0 * N_FLIP + fl0]);
   let best = null, bestLen = maxLen + 1, spent = 0, stop = false;
   let n1 = 0, n2 = 0, endpoints = 0, probes = 0, bestD1 = -1, bestD2 = -1;
   const improvements = [];
   const path = new Int8Array(32);
   const origCp = cube.cp.slice(), origCo = cube.co.slice(), origEp = cube.ep.slice(), origEo = cube.eo.slice();
 
-  const h1 = (tw, fl, sl) => Math.max(T.twistSlice[tw * N_SLICE + sl], T.flipSlice[fl * N_SLICE + sl]);
+  const h1 = (tw, fl, sl) => Math.max(T.twistSlice[tw * N_SLICE + sl], T.flipSlice[fl * N_SLICE + sl], T.twistFlip[tw * N_FLIP + fl]);
   const h2 = (cp, ep, sp) => Math.max(T.cpSlice[cp * N_SP + sp], T.epSlice[ep * N_SP + sp]);
 
   function phase2(d, togo, cp, ep, sp, last) {
@@ -433,7 +434,7 @@ export function phase2Solve(cp0, ep0, sp0, lastFace = 6, maxLen = 14, nodes = 10
 export function phase1Endpoints(cube, d1, nodeCap = Infinity) {
   initTables();
   const tw0 = twistOf(cube.co), fl0 = flipOf(cube.eo), sl0 = sliceOf(cube.ep);
-  const h1 = (tw, fl, sl) => Math.max(T.twistSlice[tw * N_SLICE + sl], T.flipSlice[fl * N_SLICE + sl]);
+  const h1 = (tw, fl, sl) => Math.max(T.twistSlice[tw * N_SLICE + sl], T.flipSlice[fl * N_SLICE + sl], T.twistFlip[tw * N_FLIP + fl]);
   const h2 = (cp, ep, sp) => Math.max(T.cpSlice[cp * N_SP + sp], T.epSlice[ep * N_SP + sp]);
   const out = [];
   let spent = 0, stop = false;
